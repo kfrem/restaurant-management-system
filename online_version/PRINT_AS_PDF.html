@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant System — Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── Print Button (hidden when printing) ── */
+  .print-bar {
+    background: #1a1a2e;
+    padding: 14px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .print-bar h1 { color: #fff; font-size: 1rem; font-weight: 600; }
+  .print-bar p  { color: rgba(255,255,255,.6); font-size: .8rem; }
+  .print-btn {
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .print-btn:hover { background: #96281b; }
+
+  /* ── Page wrapper ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fff;
+    margin: 24px auto;
+    padding: 0;
+    box-shadow: 0 4px 30px rgba(0,0,0,.15);
+    page-break-after: always;
+    overflow: hidden;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* ── Page header band ── */
+  .page-header {
+    background: linear-gradient(135deg, #c0392b 0%, #96281b 50%, #1a1a2e 100%);
+    padding: 32px 40px 24px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: 60px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.2);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .page-header h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    color: rgba(255,255,255,.8);
+    font-size: .875rem;
+  }
+  .header-icon {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 4rem;
+    opacity: .3;
+  }
+
+  /* ── Page body ── */
+  .page-body { padding: 30px 40px 36px; }
+
+  /* ── Section ── */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .7rem;
+    font-weight: 700;
+    color: #c0392b;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #fadbd8;
+  }
+  .section-title span { font-size: 1rem; }
+
+  /* ── Steps ── */
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 16px;
+    background: #fafafa;
+    border-radius: 10px;
+    border: 1px solid #eee;
+  }
+  .step-num {
+    min-width: 28px;
+    height: 28px;
+    background: #c0392b;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .8rem;
+    flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 700; font-size: .875rem; margin-bottom: 2px; color: #1a1a2e; }
+  .step-desc   { color: #555; font-size: .8rem; line-height: 1.5; }
+
+  /* ── Code ── */
+  code {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .8rem;
+    color: #c0392b;
+  }
+  .code-block {
+    background: #1a1a2e;
+    color: #a8d8a8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .8rem;
+    margin: 8px 0;
+    line-height: 1.8;
+  }
+  .code-block .dim { color: rgba(168,216,168,.5); }
+  .code-block .highlight { color: #ffcc66; }
+
+  /* ── Info boxes ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border-left: 4px solid;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .info-box.tip    { background: #eafaf1; border-color: #27ae60; }
+  .info-box.warn   { background: #fef9e7; border-color: #f39c12; }
+  .info-box.note   { background: #eaf4fb; border-color: #2980b9; }
+  .info-box.danger { background: #fdedec; border-color: #c0392b; }
+  .info-box .ib-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .info-box .ib-body { font-size: .8rem; line-height: 1.5; }
+  .info-box .ib-body strong { display: block; margin-bottom: 2px; font-size: .85rem; }
+
+  /* ── Tables ── */
+  .nice-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+  }
+  .nice-table th {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 9px 14px;
+    text-align: left;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .nice-table th:first-child { border-radius: 8px 0 0 0; }
+  .nice-table th:last-child  { border-radius: 0 8px 0 0; }
+  .nice-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: .8rem;
+    vertical-align: top;
+  }
+  .nice-table tr:nth-child(even) td { background: #fafafa; }
+  .nice-table tr:last-child td { border-bottom: none; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .7rem;
+    font-weight: 700;
+  }
+  .badge-red    { background: #fadbd8; color: #c0392b; }
+  .badge-green  { background: #d5f5e3; color: #1e8449; }
+  .badge-blue   { background: #d6eaf8; color: #1a5276; }
+  .badge-orange { background: #fdebd0; color: #784212; }
+
+  /* ── Two columns ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .col-box {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .col-box h4 {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
+  }
+  .col-box ul { padding-left: 16px; }
+  .col-box li { font-size: .78rem; color: #555; margin-bottom: 4px; }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px dashed #ddd;
+    margin: 20px 0;
+  }
+
+  /* ── Client card (page 2) ── */
+  .client-card-header {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: #fff;
+    padding: 28px 40px;
+    text-align: center;
+  }
+  .client-card-header h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+  .client-card-header p  { color: rgba(255,255,255,.7); font-size: .85rem; }
+  .client-card-body { padding: 28px 40px; }
+  .quick-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .quick-step-card {
+    background: linear-gradient(135deg, #fafafa, #f5f5f5);
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .quick-step-card .num {
+    width: 32px; height: 32px;
+    background: #c0392b;
+    color: #fff;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: .9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+  }
+  .quick-step-card h4 { font-size: .78rem; font-weight: 700; margin-bottom: 4px; color: #1a1a2e; }
+  .quick-step-card p  { font-size: .72rem; color: #777; line-height: 1.4; }
+
+  /* ── Footer ── */
+  .page-footer {
+    margin-top: 20px;
+    padding: 14px 0 0;
+    border-top: 2px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .72rem;
+    color: #aaa;
+  }
+  .page-footer strong { color: #555; }
+
+  /* ── PRINT STYLES ── */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    body { background: #fff; }
+    .print-bar { display: none !important; }
+    .page {
+      width: 100%;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Print bar (hidden when printing) -->
+<div class="print-bar">
+  <div>
+    <h1>🍽️ Restaurant Management System — Guide</h1>
+    <p>Open in Chrome or Edge, then press the button to save as PDF</p>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — DEPLOYMENT GUIDE (FOR YOU)
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="header-tag">Seller Guide</div>
+    <h1>Deployment Guide</h1>
+    <p>How to go live on Hostinger in under 5 minutes</p>
+    <div class="header-icon">🚀</div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Files -->
+    <div class="section">
+      <div class="section-title"><span>📁</span> Files to Upload</div>
+      <div class="code-block">
+<span class="dim">📂 Your subdomain folder (public_html/subdomain/)</span>
+  <span class="highlight">index.html</span>   <span class="dim">← Full web portal (customer + management)</span>
+  <span class="highlight">api.php</span>      <span class="dim">← Backend API (handles all data)</span>
+<span class="dim">
+  data/            ← Auto-created on first use (don't upload)
+    orders.json
+    settings.json
+    menu.json</span>
+      </div>
+      <div class="info-box tip">
+        <span class="ib-icon">✅</span>
+        <div class="ib-body"><strong>Only 2 files to upload!</strong> Everything else is automatic. The <code>data/</code> folder is created automatically when the first order is placed.</div>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="section">
+      <div class="section-title"><span>🔢</span> Step-by-Step Deployment</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Log into Hostinger hPanel</div>
+            <div class="step-desc">Go to <code>hpanel.hostinger.com</code> → click your hosting plan → open <strong>File Manager</strong></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Navigate to your subdomain folder</div>
+            <div class="step-desc">Inside <code>public_html</code>, find the folder that matches your subdomain (e.g. <code>orders/</code> for <code>orders.yoursite.com</code>)</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Upload both files</div>
+            <div class="step-desc">Click <strong>Upload</strong> → select <code>index.html</code> and <code>api.php</code> → upload both into the same folder</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Visit your subdomain in a browser</div>
+            <div class="step-desc">Go to <code>https://yoursubdomain.yourdomain.com</code> — the customer ordering page loads immediately ✅</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">First-time setup (2 minutes)</div>
+            <div class="step-desc">Click <strong>Management</strong> button → enter PIN <code>1234</code> → go to <strong>Settings</strong> → update restaurant name, menu, tax rate, and PIN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two columns -->
+    <div class="two-col">
+      <div class="col-box">
+        <h4>🔐 Management Access</h4>
+        <ul>
+          <li>Default PIN: <code>1234</code></li>
+          <li>Change in Settings → Management PIN</li>
+          <li>Each client should have their own unique PIN</li>
+          <li>If PIN is forgotten: open <code>data/settings.json</code> in File Manager and reset it</li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h4>⚡ Real-Time Features</h4>
+        <ul>
+          <li>Orders sync every <strong>6 seconds</strong> automatically</li>
+          <li>New order notification pops up for management</li>
+          <li>Customers can track orders by Order ID</li>
+          <li>Works on any device — phone, tablet, PC</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div><strong>Restaurant Management System</strong> — Deployment Guide</div>
+      <div>Page 1 of 3</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — SELLING TO CLIENTS
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="header-tag">Business Guide</div>
+    <h1>Selling to Clients</h1>
+    <p>How to customise and deliver the system to each restaurant</p>
+    <div class="header-icon">💼</div>
+  </div>
+
+  <div class="page-body">
+
+    <div class="section">
+      <div class="section-title"><span>📦</span> What to Give Each Client</div>
+      <table class="nice-table">
+        <thead><tr><th>Option</th><th>What You Give Them</th><th>Best For</th><th>Setup Time</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-green">Option A</span><br><strong>Your server</strong></td>
+            <td>Just give them a URL<br><code>client1.yoursite.com</code></td>
+            <td>Clients who aren't tech-savvy. You host everything.</td>
+            <td>2 minutes</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">Option B</span><br><strong>Their own hosting</strong></td>
+            <td><code>index.html</code> + <code>api.php</code></td>
+            <td>Clients who have their own hosting and want full control.</td>
+            <td>5–10 minutes</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">Option C</span><br><strong>Excel only</strong></td>
+            <td><code>Restaurant_Management_System.xlsm</code></td>
+            <td>Clients who only want the spreadsheet, no online ordering.</td>
+            <td>1 minute</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>✏️</span> Customising for Each Client (Option A — Your Server)</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Create a new subdomain in Hostinger</div>
+            <div class="step-desc">hPanel → <strong>Domains → Subdomains</strong> → type the client name (e.g. <code>pizzapalace</code>) → Create. This gives you <code>pizzapalace.yoursite.com</code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Upload the 2 files to that new subdomain folder</div>
+            <div class="step-desc">File Manager → navigate to the new subdomain folder → upload <code>index.html</code> and <code>api.php</code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Set up the client's details</div>
+            <div class="step-desc">Visit the URL → click Management → PIN <code>1234</code> → Settings → update <strong>Name, Tagline, Currency, Tax Rate, Tables, PIN, and Menu</strong> → Save</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Hand over to the client</div>
+            <div class="step-desc">Give them: the <strong>URL</strong>, their <strong>Management PIN</strong>, and the <strong>Client Quick-Start Card</strong> (page 3 of this guide)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box warn">
+      <span class="ib-icon">⚠️</span>
+      <div class="ib-body"><strong>Each client = separate subdomain = separate data.</strong> Client A's orders and menu are completely separate from Client B's. They can never see each other's data.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>🔧</span> Troubleshooting</div>
+      <table class="nice-table">
+        <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Orders not saving</td><td>Check <code>api.php</code> is in the same folder as <code>index.html</code></td></tr>
+          <tr><td>Permission error on data folder</td><td>File Manager → right-click <code>data/</code> → Permissions → set to <code>755</code></td></tr>
+          <tr><td>Forgot management PIN</td><td>File Manager → open <code>data/settings.json</code> → change the <code>"pin"</code> value</td></tr>
+          <tr><td>Want to delete all orders</td><td>File Manager → delete <code>data/orders.json</code> (permanent — no undo)</td></tr>
+          <tr><td>Page shows blank / error</td><td>Make sure your hosting has PHP enabled (all Hostinger plans do)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div><strong>Restaurant Management System</strong> — Seller Guide</div>
+      <div>Page 2 of 3</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — CLIENT QUICK-START CARD
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="client-card-header">
+    <div style="font-size:2.5rem;margin-bottom:10px;">🍽️</div>
+    <h2>Your Restaurant System</h2>
+    <p>Quick-Start Guide — everything you need to know</p>
+  </div>
+
+  <div class="client-card-body">
+
+    <!-- Fill-in box -->
+    <div style="background:#fef9e7;border:2px dashed #f39c12;border-radius:12px;padding:18px 24px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Your System URL</div>
+        <div style="font-size:.85rem;font-weight:600;color:#1a1a2e;border-bottom:1px solid #ddd;padding-bottom:4px;min-height:22px;"></div>
+      </div>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Management PIN</div>
+        <div style="font-size:.85rem;font-weight:600;color:#1a1a2e;border-bottom:1px solid #ddd;padding-bottom:4px;min-height:22px;"></div>
+      </div>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Support Contact</div>
+        <div style="font-size:.85rem;font-weight:600;color:#1a1a2e;border-bottom:1px solid #ddd;padding-bottom:4px;min-height:22px;"></div>
+      </div>
+    </div>
+
+    <!-- Quick steps grid -->
+    <div class="section">
+      <div class="section-title"><span>⚡</span> Daily Use — 3 Simple Steps</div>
+      <div class="quick-steps">
+        <div class="quick-step-card">
+          <div class="num">1</div>
+          <h4>Open the URL</h4>
+          <p>Open your system URL in any browser on any device. Bookmark it for quick access.</p>
+        </div>
+        <div class="quick-step-card">
+          <div class="num">2</div>
+          <h4>Take Orders</h4>
+          <p>Click <strong>Management</strong>, enter your PIN. Go to <strong>New Order</strong> to take an order manually, or let customers order from the Customer View.</p>
+        </div>
+        <div class="quick-step-card">
+          <div class="num">3</div>
+          <h4>Update Status</h4>
+          <p>Go to <strong>Live Orders</strong>. Use the dropdown next to each order to update its status and payment as it progresses.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-box">
+        <h4>📊 Management Features</h4>
+        <ul>
+          <li><strong>Dashboard</strong> — KPIs, revenue, charts</li>
+          <li><strong>Live Orders</strong> — see and manage all orders</li>
+          <li><strong>New Order</strong> — take phone/walk-in orders</li>
+          <li><strong>Reports</strong> — top items, revenue trends</li>
+          <li><strong>Settings</strong> — change name, menu, PIN</li>
+          <li><strong>Data &amp; Export</strong> — download CSV for Excel</li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h4>🛒 Customer Experience</h4>
+        <ul>
+          <li>Browse menu by category</li>
+          <li>Add items to cart, set quantities</li>
+          <li>Choose table or order type</li>
+          <li>Place order — gets Order ID instantly</li>
+          <li>Track order status using Order ID</li>
+          <li>Works on any phone — no app needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>📋</span> Order Status Flow</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="badge badge-red">Pending</span>
+        <span style="color:#aaa;">→</span>
+        <span class="badge badge-blue">Confirmed</span>
+        <span style="color:#aaa;">→</span>
+        <span class="badge badge-orange">Preparing</span>
+        <span style="color:#aaa;">→</span>
+        <span style="background:#d5f5e3;color:#1e8449;border-radius:20px;padding:2px 10px;font-size:.7rem;font-weight:700;">Ready</span>
+        <span style="color:#aaa;">→</span>
+        <span style="background:#eee;color:#555;border-radius:20px;padding:2px 10px;font-size:.7rem;font-weight:700;">Delivered</span>
+      </div>
+      <div class="info-box note">
+        <span class="ib-icon">💡</span>
+        <div class="ib-body"><strong>Tip:</strong> Update the order status as soon as it changes. Customers can track their order by entering their Order ID — they'll see the latest status in real time.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>🔗</span> Connecting to Excel (optional)</div>
+      <div class="steps">
+        <div class="step" style="padding:10px 14px;">
+          <div class="step-num" style="width:22px;height:22px;font-size:.7rem;">1</div>
+          <div class="step-content"><div class="step-desc">Management → <strong>Data &amp; Export</strong> → click <strong>Download CSV</strong></div></div>
+        </div>
+        <div class="step" style="padding:10px 14px;">
+          <div class="step-num" style="width:22px;height:22px;font-size:.7rem;">2</div>
+          <div class="step-content"><div class="step-desc">Open <code>Restaurant_Management_System.xlsm</code> in Excel → enable macros</div></div>
+        </div>
+        <div class="step" style="padding:10px 14px;">
+          <div class="step-num" style="width:22px;height:22px;font-size:.7rem;">3</div>
+          <div class="step-content"><div class="step-desc">Go to <strong>ORDER_DATABASE</strong> sheet → select cell <strong>A3</strong> → paste or import the CSV data</div></div>
+        </div>
+        <div class="step" style="padding:10px 14px;">
+          <div class="step-num" style="width:22px;height:22px;font-size:.7rem;">4</div>
+          <div class="step-content"><div class="step-desc">The <strong>DASHBOARD</strong> and <strong>INVOICE_TEMPLATE</strong> sheets update automatically ✅</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div><strong>Restaurant Management System</strong> — Client Quick-Start Guide</div>
+      <div>Page 3 of 3</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

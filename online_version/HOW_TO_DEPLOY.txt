@@ -1,0 +1,108 @@
+======================================================
+  RESTAURANT SYSTEM — HOSTINGER DEPLOYMENT GUIDE
+======================================================
+
+YOUR FILES TO UPLOAD (in this folder):
+   index.html   ← The complete web portal
+   api.php      ← The backend (handles all data)
+
+The "data" folder is created automatically when the
+first order is placed. You do NOT upload it.
+
+------------------------------------------------------
+STEP 1 — LOG INTO HOSTINGER
+------------------------------------------------------
+1. Go to hPanel.hostinger.com
+2. Log in to your account
+3. Click on your Hosting plan
+
+------------------------------------------------------
+STEP 2 — OPEN FILE MANAGER
+------------------------------------------------------
+1. In hPanel, click "File Manager"
+2. Navigate to your subdomain's folder
+   (e.g. if your subdomain is orders.yoursite.com,
+    look for a folder called "orders" inside public_html)
+3. If the subdomain folder is empty, you're in the right place
+
+------------------------------------------------------
+STEP 3 — UPLOAD YOUR 2 FILES
+------------------------------------------------------
+1. Click the "Upload" button in File Manager
+2. Upload "index.html"
+3. Upload "api.php"
+4. That's it! Both files go in the SAME folder.
+
+------------------------------------------------------
+STEP 4 — TEST IT
+------------------------------------------------------
+1. Open your browser
+2. Go to: https://yoursubdomain.yourdomain.com
+3. The customer ordering page loads immediately
+4. Click "Management" button and enter PIN: 1234
+   (you can change the PIN in Settings)
+
+------------------------------------------------------
+STEP 5 — FIRST SETUP (takes 2 minutes)
+------------------------------------------------------
+1. Go to Management → Settings
+2. Change "Restaurant Name" to the client's name
+3. Change "Tagline"
+4. Set currency (£ or $ or €)
+5. Set Tax Rate
+6. Change PIN from 1234 to something secure
+7. Edit the Menu items to match their real menu
+8. Click Save Settings, then Save Menu
+
+------------------------------------------------------
+FOR EACH NEW CLIENT YOU SELL TO:
+------------------------------------------------------
+Option A — Give them their own subdomain on your server:
+   - Create a new subdomain in Hostinger (e.g. client2.yoursite.com)
+   - Upload the same 2 files to that subdomain's folder
+   - Log in as management and update their name/menu/PIN
+
+Option B — They host it themselves:
+   - Give them the 2 files (index.html + api.php)
+   - They upload to their own hosting
+   - Works on any PHP hosting (Hostinger, GoDaddy, etc.)
+
+------------------------------------------------------
+CONNECTING TO EXCEL (optional)
+------------------------------------------------------
+1. In Management → Data & Export → click "Download CSV"
+2. Open Restaurant_Management_System.xlsm in Excel
+3. Go to ORDER_DATABASE sheet, select cell A3
+4. Data → From Text/CSV → select the downloaded file
+5. Excel formulas auto-update the Dashboard & Invoice
+
+------------------------------------------------------
+TROUBLESHOOTING
+------------------------------------------------------
+Q: Page loads but orders don't save?
+A: Make sure api.php is in the SAME folder as index.html
+
+Q: "Permission denied" error?
+A: In File Manager, right-click the "data" folder
+   (auto-created after first use) → chmod → set to 755
+
+Q: Management PIN not working?
+A: Default PIN is 1234. If you forgot your custom PIN,
+   connect to File Manager, open data/settings.json,
+   find "pin" and change it back to "1234"
+
+Q: Want to reset all orders?
+A: In File Manager, go to the data/ folder and delete
+   orders.json (this deletes ALL orders permanently)
+
+------------------------------------------------------
+WHAT EACH FILE DOES:
+------------------------------------------------------
+index.html  → The full web app (customer + management)
+api.php     → Handles saving/loading orders & settings
+data/       → Auto-created folder containing:
+   orders.json   → All orders
+   settings.json → Restaurant name, PIN, tax rate, etc.
+   menu.json     → Your menu items
+
+======================================================
